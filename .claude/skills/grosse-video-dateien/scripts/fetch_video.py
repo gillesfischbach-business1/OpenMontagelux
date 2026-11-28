@@ -69,10 +69,14 @@ def drive(url, out_dir):
             fail("Drive-Ordner leer oder nicht oeffentlich freigegeben.")
         return files
     log("Google-Drive-Datei erkannt")
-    try:  # aeltere gdown-Versionen brauchen fuzzy=True fuer Freigabe-Links
-        path = gdown.download(url=url, output=out_dir + os.sep, quiet=False, fuzzy=True)
-    except TypeError:
-        path = gdown.download(url=url, output=out_dir + os.sep, quiet=False)
+    try:
+        try:  # aeltere gdown-Versionen brauchen fuzzy=True fuer Freigabe-Links
+            path = gdown.download(url=url, output=out_dir + os.sep, quiet=False, fuzzy=True)
+        except TypeError:
+            path = gdown.download(url=url, output=out_dir + os.sep, quiet=False)
+    except Exception as e:  # neuere gdown-Versionen werfen statt None zurueckzugeben
+        log(f"gdown: {str(e).strip().splitlines()[0] if str(e).strip() else type(e).__name__}")
+        path = None
     if not path:
         fail("Google Drive hat den Download verweigert. In Drive: Teilen -> "
              "'Jeder, der ueber den Link verfuegt' -> Betrachter. "
